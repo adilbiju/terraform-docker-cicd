@@ -1,0 +1,43 @@
+
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v4
+
+      - name: Build Docker image
+        run: docker build -t validation-web:latest .
+
+      - name: Terraform Init
+        id: init
+        run: terraform init
+
+      - name: Terraform Validate
+        run: terraform validate
+
+      - name: Terraform Plan
+        run: terraform plan
+
+      - name: Terraform Apply
+        run: terraform apply -auto-approve
+
+      - name: Verify running containers
+        run: docker ps
+
+      - name: Test application
+        run: sh test.sh
+
+      - name: Terraform Destroy
+        if: always() && steps.init.outcome == 'success'
+        run: terraform destroy -auto-approve

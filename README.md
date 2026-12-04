@@ -12,6 +12,15 @@ Terraform is used to provision an Nginx web server, an Alpine Linux test client,
 - Alpine Linux container: `test-client`
 - Docker network: `app-network`
 
+## CI/CD Pipeline
+
+GitHub Actions automatically triggers the CI/CD pipeline
+whenever changes are pushed to the main branch.
+
+The workflow builds a custom Docker image, deploys the
+infrastructure using Terraform, verifies application
+functionality, and destroys the infrastructure.
+
 ## Requirements
 
 - Terraform
@@ -20,6 +29,7 @@ Terraform is used to provision an Nginx web server, an Alpine Linux test client,
 ## Deployment
 
 ```bash
+docker build -t validation-web:latest .
 terraform init
 terraform fmt
 terraform validate
